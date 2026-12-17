@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Instabox Dual Linux Control and Notification Engine">
+  <title>Instabox Dual Control</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#17243a;--line:#2a3a50;--text:#edf3fb;--muted:#91a2b8;--green:#38c98c;--amber:#e9b45c;--red:#f0787e;--blue:#78adff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    .shell{max-width:1120px;margin:auto;padding:26px 18px 38px}.topbar,.node-head,.section-head,.row,.dual{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;margin:4px 0}h2{font-size:18px;margin:2px 0}.eyebrow,.kicker,.muted{color:var(--muted);font-size:10px;letter-spacing:.13em;font-weight:800}.sub{color:var(--muted);margin:4px 0 0}.live,.pill,.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:30px;padding:7px 10px;font-size:11px;color:var(--muted)}.live i{width:8px;height:8px;border-radius:50%;background:var(--amber)}.live.ok i{background:var(--green)}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.summary>div,.panel,.node{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.summary strong{display:block;font-size:14px;margin-top:4px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.node{padding:18px}.node h2{font-size:20px}.status{font-size:10px;font-weight:900;letter-spacing:.08em}.status.running{color:var(--green);border-color:#27684f;background:#143326}.status.paused{color:var(--amber);border-color:#765b2d;background:#352a18}.status.stopped,.status.error{color:var(--red);border-color:#733b40;background:#351d25}.status.starting{color:var(--blue);border-color:#345a8b;background:#1a2d49}.node-meta{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0;color:var(--muted);font-size:12px}.node-meta code{color:#dbe7f7;overflow-wrap:anywhere;text-align:right}.actions,.dual-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:1px solid #3a4b63;background:#1b2a40;color:var(--text);border-radius:9px;padding:9px 12px;font-weight:750;font-size:12px;cursor:pointer}.btn:hover{filter:brightness(1.13)}.btn:disabled{opacity:.45;cursor:wait}.btn.primary{background:#176447;border-color:#25845e}.btn.warn{background:#49331d;border-color:#76582e;color:#ffdda6}.btn.big{padding:11px 14px}.btn.small{padding:6px 9px}.dual{margin-top:14px;align-items:center}.dual-actions{justify-content:flex-end;margin:0}.lower{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}.panel{min-width:0}.section-head{align-items:flex-start;margin-bottom:8px}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:11px 0;font-size:12px}.settings-row label{color:#d8e1ee}.field{width:min(64%,360px);min-width:150px;background:#0b1524;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}.field.full{width:100%}.hint{font-size:11px;color:var(--muted);margin:6px 0}.events{max-height:260px;overflow:auto}.event{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.event time{color:var(--muted);font-size:10px;display:block}.event.warning{color:#f4c778}.event.critical,.event.error{color:#ff9297}.empty{color:var(--muted);padding:18px 0;text-align:center;font-size:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#21334b;border:1px solid #405773;padding:11px 15px;border-radius:10px;max-width:92vw;z-index:9;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.danger-note{color:#ffcece;background:#321f27;border:1px solid #60343e;padding:10px;border-radius:9px;font-size:11px}.ok-note{color:#b8f0d6;background:#142e28;border:1px solid #285743;padding:10px;border-radius:9px;font-size:11px}.machine-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.fact{background:#0d1727;border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}.fact span{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.fact strong{display:block;color:#e5edf7;font-size:12px;overflow-wrap:anywhere}.diagnostic{border-top:1px solid var(--line);padding:10px 0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.process-ok{color:#a9eccd!important}.process-warn{color:#f5ce88!important}input[type=checkbox]{accent-color:#38c98c;width:17px;height:17px}input[type=file]{max-width:100%;font-size:11px;color:var(--muted)}footer{text-align:center;color:#71829a;font-size:10px;padding:22px 0 4px}
+    @media(max-width:760px){.shell{padding:20px 12px 30px}.cards,.lower{grid-template-columns:1fr}.summary{gap:7px}.summary>div{padding:10px}.summary strong{font-size:12px}.topbar{align-items:flex-start}.live{white-space:nowrap}.dual{align-items:stretch;flex-direction:column}.dual-actions{justify-content:stretch}.dual-actions .btn{flex:1}.actions .btn{flex:1;padding:10px 7px}.settings-row{align-items:flex-start}.field{min-width:0;width:65%}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div><div class="eyebrow">INSTABOX · OPERATIONS + NOTIFICATION ENGINE</div><h1>Dual Control Center</h1><p class="sub">Satu sumber HTML untuk panel, konfigurasi alert, dan komunikasi ke native APK bridge.</p></div>
+    <div class="live" id="live"><i></i><span id="connection">Belum terhubung</span></div>
+  </header>
+
+  <section class="summary">
+    <div><span class="muted">LAST SYNC</span><strong id="last-sync">—</strong></div>
+    <div><span class="muted">MONITORING</span><strong id="polling">5 detik</strong></div>
+    <div><span class="muted">NOTIFICATION ENGINE</span><strong id="notification-mode">Memeriksa bridge…</strong></div>
+  </section>
+
+  <section class="cards">
+    <article class="node" id="card-arpydp">
+      <div class="node-head"><div><span class="kicker">LINUX 1</span><h2>arpydp</h2><p class="sub">Target role: Bot · Bridge · Controller · proses diverifikasi live</p></div><span class="status unknown" id="status-arpydp">UNKNOWN</span></div>
+      <div class="node-meta"><span>Sandbox ID</span><code>m_agrh4x4b3x62pbu3awtkacnhdm</code></div>
+      <div class="machine-facts">
+        <div class="fact"><span>Machine name</span><strong id="machine-name-arpydp">Menunggu data mesin</strong></div>
+        <div class="fact"><span>CPU · RAM · Disk</span><strong id="machine-resources-arpydp">—</strong></div>
+        <div class="fact"><span>Region · Template</span><strong id="machine-platform-arpydp">—</strong></div>
+        <div class="fact"><span>Process snapshot</span><strong id="machine-processes-arpydp">Belum diperiksa</strong></div>
+        <div class="fact"><span>OS · Kernel</span><strong id="machine-os-arpydp">Belum diperiksa</strong></div>
+        <div class="fact"><span>Node · npm · FFmpeg</span><strong id="machine-runtime-arpydp">Belum diperiksa</strong></div>
+        <div class="fact"><span>Uptime · Disk · Memory</span><strong id="machine-uptime-arpydp">Belum diperiksa</strong></div>
+        <div class="fact" style="grid-column:1/-1"><span>App process signal</span><strong id="machine-apps-arpydp">Belum diperiksa</strong></div>
+      </div>
+      <div class="diagnostic" id="detail-arpydp">Menunggu pembacaan detail melalui controller…</div>
+      <div class="actions"><button class="btn primary" data-key="arpydp" data-action="resume">Resume</button><button class="btn" data-key="arpydp" data-action="suspend">Pause</button><button class="btn warn" data-key="arpydp" data-action="restart">Restart</button></div>
+    </article>
+    <article class="node" id="card-yoshin-dp">
+      <div class="node-head"><div><span class="kicker">LINUX 2</span><h2>yoshin-dp</h2><p class="sub">Target role: AutoClip · Worker · FFmpeg · proses diverifikasi live</p></div><span class="status unknown" id="status-yoshin-dp">UNKNOWN</span></div>
+      <div class="node-meta"><span>Sandbox ID</span><code>m_agridi3e7nd3xuccc4psvapwcu</code></div>
+      <div class="machine-facts">
+        <div class="fact"><span>Machine name</span><strong id="machine-name-yoshin-dp">Menunggu data mesin</strong></div>
+        <div class="fact"><span>CPU · RAM · Disk</span><strong id="machine-resources-yoshin-dp">—</strong></div>
+        <div class="fact"><span>Region · Template</span><strong id="machine-platform-yoshin-dp">—</strong></div>
+        <div class="fact"><span>Process snapshot</span><strong id="machine-processes-yoshin-dp">Belum diperiksa</strong></div>
+        <div class="fact"><span>OS · Kernel</span><strong id="machine-os-yoshin-dp">Belum diperiksa</strong></div>
+        <div class="fact"><span>Node · npm · FFmpeg</span><strong id="machine-runtime-yoshin-dp">Belum diperiksa</strong></div>
+        <div class="fact"><span>Uptime · Disk · Memory</span><strong id="machine-uptime-yoshin-dp">Belum diperiksa</strong></div>
+        <div class="fact" style="grid-column:1/-1"><span>App process signal</span><strong id="machine-apps-yoshin-dp">Belum diperiksa</strong></div>
+      </div>
+      <div class="diagnostic" id="detail-yoshin-dp">Menunggu pembacaan detail melalui controller…</div>
+      <div class="actions"><button class="btn primary" data-key="yoshin-dp" data-action="resume">Resume</button><button class="btn" data-key="yoshin-dp" data-action="suspend">Pause</button><button class="btn warn" data-key="yoshin-dp" data-action="restart">Restart</button></div>
+    </article>
+  </section>
+
+  <section class="dual panel">
+    <div><span class="kicker">DUAL LIFECYCLE</span><h2>Kontrol dua Linux sekaligus</h2><p class="sub" id="dual-hint">Aksi dual memerlukan kedua ID terpasang pada controller.</p></div>
+    <div class="dual-actions"><button id="resume-both" class="btn primary big">▶ Activate Both</button><button id="pause-both" class="btn big">Ⅱ Pause Both</button><button id="restart-both" class="btn warn big">↻ Restart Both</button></div>
+  </section>
+
+  <section class="lower">
+    <article class="panel">
+      <div class="section-head"><div><span class="kicker">MOBILE NOTIFICATION</span><h2>Script notifikasi & custom alert</h2></div><span class="pill" id="notify-permission">Memeriksa izin</span></div>
+      <div id="native-note" class="ok-note">Memeriksa integrasi Android native…</div>
+      <div class="settings-row"><label for="alert-enabled">Aktifkan notifikasi paused</label><input type="checkbox" id="alert-enabled" checked></div>
+      <div class="settings-row"><label for="alert-message">Template pesan</label><input id="alert-message" class="field" maxlength="300" value="Peringatan: {linux} sedang {status}. {details}"></div>
+      <p class="hint">Placeholder: <code>{linux}</code>, <code>{status}</code>, <code>{details}</code>. Template ini disimpan di APK lewat native bridge saat tersedia.</p>
+      <div class="settings-row"><label for="alert-audio">Upload suara custom</label><input id="alert-audio" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,.mp3,.m4a,.aac,.ogg,.wav"></div>
+      <div class="hint" id="sound-state">Belum ada suara custom dipilih. Maksimal 10 MB; MP3, M4A, AAC, OGG, WAV.</div>
+      <div class="settings-row"><label for="alert-vibration">Getaran</label><input type="checkbox" id="alert-vibration" checked></div>
+      <div class="actions"><button id="save-notification" class="btn primary">Simpan konfigurasi alert</button><button id="test-notify" class="btn">Tes notifikasi HP</button><button id="open-notify-settings" class="btn">Pengaturan notifikasi</button></div>
+      <p class="hint">Volume suara notifikasi native mengikuti volume notifikasi HP dan pengaturan channel Android. HTML tidak mengubah volume perangkat.</p>
+      <div class="danger-note">Agar notifikasi tetap masuk saat APK ditutup, pembungkus APK wajib mengimplementasikan FCM native service dan bridge. JavaScript/HTML saja tidak dapat menjamin notifikasi latar belakang.</div>
+    </article>
+
+    <article class="panel">
+      <div class="section-head"><div><span class="kicker">CONTROLLER + EVENTS</span><h2>Koneksi dan aktivitas</h2></div><button id="clear-log" class="btn small">Bersihkan tampilan</button></div>
+      <div class="settings-row"><label for="api-url">Controller HTTPS URL</label><input id="api-url" class="field" placeholder="https://control.domain.tld"></div>
+      <div class="settings-row"><label for="api-key">Control API key</label><input id="api-key" class="field" type="password" autocomplete="off" placeholder="Masukkan API key controller"></div>
+      <div class="actions"><button id="save-connection" class="btn primary">Simpan koneksi</button><button id="refresh-now" class="btn">Refresh sekarang</button></div>
+      <p class="hint">Jangan tanam API key permanen ke HTML publik. Di APK, simpan melalui secure storage native.</p>
+      <div class="section-head" style="margin-top:16px"><div><span class="kicker">EVENT LOG</span><p class="sub">Aktivitas panel dan hasil polling controller.</p></div></div>
+      <div id="events" class="events"><div class="empty">Belum ada aktivitas.</div></div>
+    </article>
+  </section>
+  <footer>Instabox Dual Control · One-file HTML + JavaScript · Android background alerts require native FCM integration.</footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/*
+  ONE-FILE HTML/JS.
+  Android WebView wrapper contract (the APK builder/native host must expose these methods):
+    window.InstaboxNative.saveNotificationConfig(jsonString)
+    window.InstaboxNative.importNotificationSound(base64, mimeType, fileName)
+    window.InstaboxNative.testNotification(title, body)
+    window.InstaboxNative.requestNotificationPermission()
+    window.InstaboxNative.openNotificationSettings()
+    window.InstaboxNative.saveControllerConfig(baseUrl, apiKey)
+  The native FCM service must call the Kotlin notification module even while WebView is closed.
+  The native host should implement these bridge methods using InstaboxNotificationModule.
+*/
+const $ = id => document.getElementById(id);
+const MACHINE_NAMES = {arpydp:'Linux 1 · arpydp','yoshin-dp':'Linux 2 · yoshin-dp'};
+const VALID_AUDIO = new Set(['mp3','m4a','aac','ogg','wav']);
+const MAX_AUDIO = 10 * 1024 * 1024;
+let pollMs = 5000, pollTimer = null, previousStatus = {}, toastTimer = null, selectedAudio = null;
+let apiUrl = sessionStorage.getItem('instabox-api-url') || '';
+let apiKey = sessionStorage.getItem('instabox-api-key') || '';
+let lastNativeBridgeWarning = false, lastPollingError = '', lastPollingErrorAt = 0;
+
+function nativeBridge(){ return window.InstaboxNative && typeof window.InstaboxNative === 'object' ? window.InstaboxNative : null; }
+function bridgeCall(method, ...args){ const bridge=nativeBridge(); if(!bridge || typeof bridge[method] !== 'function') return {available:false}; try{return {available:true,value:bridge[method](...args)}}catch(error){return {available:true,error};} }
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3800);}
+function addLocalEvent(type,message){const root=$('events');if(root.querySelector('.empty'))root.replaceChildren();const item=document.createElement('div');item.className=`event ${type||''}`;const time=document.createElement('time');time.textContent=new Date().toLocaleString('id-ID');const text=document.createElement('span');text.textContent=message;item.append(time,text);root.prepend(item);while(root.children.length>60)root.lastElementChild.remove();}
+function expandTemplate(template,linux,status,details=''){return String(template||'Peringatan: {linux} sedang {status}.').replaceAll('{linux}',linux).replaceAll('{status}',status).replaceAll('{details}',details);}
+function setBridgeState(){const available=!!nativeBridge();$('notification-mode').textContent=available?'Android native bridge':'Browser fallback';$('native-note').textContent=available?'Android bridge ditemukan. Konfigurasi suara dan template dapat diteruskan ke host APK.':'Bridge Android belum tersedia. HTML bisa diuji di browser, tetapi push saat APK tertutup memerlukan bridge native + FCM.';$('native-note').className=available?'ok-note':'danger-note';if(!available&&!lastNativeBridgeWarning){addLocalEvent('warning','Native Android bridge tidak ditemukan; background push belum dapat diproses oleh HTML.');lastNativeBridgeWarning=true;}}
+async function api(path, options={}){
+  const base=apiUrl.replace(/\/$/,'');if(!base)throw new Error('Isi URL controller terlebih dahulu.');
+  const headers={...(options.headers||{}),'content-type':'application/json'};if(apiKey)headers['x-control-key']=apiKey;
+  const response=await fetch(base+path,{...options,headers,cache:'no-store'});const data=await response.json().catch(()=>({error:'Respons controller bukan JSON.'}));
+  if(!response.ok&&response.status!==207)throw new Error(data.error||`HTTP ${response.status}`);return data;
+}
+function setText(id,value){const node=$(id);if(node)node.textContent=value||'—';}
+function renderMachineFacts(key,box){
+  const machine=box.machine||{};
+  setText(`machine-name-${key}`,machine.name||box.label||key);
+  setText(`machine-resources-${key}`,machine.resources||'Tidak tersedia pada respons CLI');
+  const platform=[machine.region,machine.template].filter(Boolean).join(' · ');
+  setText(`machine-platform-${key}`,platform||'Tidak tersedia pada respons CLI');
+  const runtime=box.runtime||{};
+  const staleTag=runtime.stale?' · data terakhir':'';
+  setText(`machine-os-${key}`,runtime.available?`${runtime.os} · ${runtime.kernel}${staleTag}`:(runtime.detail||'Belum diperiksa'));
+  setText(`machine-runtime-${key}`,runtime.available?`Node ${runtime.node} · npm ${runtime.npm} · FFmpeg ${runtime.ffmpeg}${staleTag}`:(runtime.detail||'Belum diperiksa'));
+  setText(`machine-uptime-${key}`,runtime.available?`${runtime.uptime} · disk ${runtime.disk} · RAM ${runtime.memory}${staleTag}`:(runtime.detail||'Belum diperiksa'));
+  const proc=box.processes||{};
+  const procStale=proc.stale?' · data terakhir':'';
+  setText(`machine-processes-${key}`,proc.available?`${proc.detail}${procStale}`:(proc.detail||'Belum diperiksa'));
+  const signals=proc.appSignals||{};
+  let appText='Belum ada data proses';
+  if(proc.available){
+    const tags=[];
+    tags.push(`AutoClip/YTClip: ${signals.autoclip>0?'terdeteksi':'tidak terdeteksi'}`);
+    tags.push(`YoshinBot/Baileys: ${signals.yoshinBot>0?'terdeteksi':'tidak terdeteksi'}`);
+    appText=tags.join(' · ');
+  }else if(box.status==='paused'||box.status==='stopped')appText='Tidak diperiksa saat sandbox tidak running';
+  setText(`machine-apps-${key}`,appText);
+  const processNode=$(`machine-processes-${key}`);
+  if(processNode)processNode.className=proc.available?'process-ok':(box.status==='running'?'process-warn':'');
+}
+function renderStatus(key,box){
+  const status=$(`status-${key}`);
+  status.textContent=String(box.status||'unknown').replaceAll('_',' ').toUpperCase();
+  status.className=`status ${box.status||'unknown'}`;
+  setText(`detail-${key}`,box.detail||`Status sandbox: ${box.status||'unknown'}.`);
+  renderMachineFacts(key,box);
+  if(box.status==='paused'&&previousStatus[key]!=='paused')addLocalEvent('warning',`${MACHINE_NAMES[key]} terdeteksi paused. Push alert dikirim oleh controller jika FCM aktif.`);
+  previousStatus[key]=box.status;
+}
+function renderEvents(events){const root=$('events');root.replaceChildren();if(!events||!events.length){root.innerHTML='<div class="empty">Belum ada aktivitas controller.</div>';return;}for(const event of events){const item=document.createElement('div');item.className=`event ${event.type||''}`;const time=document.createElement('time');time.textContent=new Date(event.at).toLocaleString('id-ID');const msg=document.createElement('span');msg.textContent=event.message||'';item.append(time,msg);root.append(item);}}
+async function refresh(){try{
+  const data=await api('/api/status');$('connection').textContent='Controller terhubung';$('live').classList.add('ok');$('last-sync').textContent=new Date(data.lastPoll||Date.now()).toLocaleTimeString('id-ID');$('polling').textContent=`${Math.round((data.pollIntervalMs||pollMs)/1000)} detik`;
+  for(const key of Object.keys(MACHINE_NAMES)){const box=data.sandboxes?.[key];if(box)renderStatus(key,box);else{$(`status-${key}`).textContent='NO DATA';$(`status-${key}`).className='status unknown';$(`detail-${key}`).textContent='Controller tidak mengirim data untuk sandbox ini.';}}
+  const boxes=Object.values(data.sandboxes||{});$('dual-hint').textContent=boxes.length===2&&boxes.every(box=>box.status==='paused')?'KEDUA LINUX PAUSED — Activate Both untuk resume keduanya.':boxes.length===2&&boxes.every(box=>box.status==='running')?'KEDUA LINUX RUNNING — monitoring proses aktif.':'Status tiap sandbox diperbarui secara independen.';
+  lastPollingError='';renderEvents(data.events||[]);
+}catch(error){$('connection').textContent='Controller terhubung, tetapi data status gagal';$('live').classList.remove('ok');for(const key of Object.keys(MACHINE_NAMES)){$(`status-${key}`).textContent='UNAVAILABLE';$(`status-${key}`).className='status error';$(`detail-${key}`).textContent=`Gagal mengambil status dari controller: ${error.message}`;setText(`machine-processes-${key}`,'Tidak tersedia');setText(`machine-apps-${key}`,'Tidak tersedia');setText(`machine-os-${key}`,'Tidak tersedia');setText(`machine-runtime-${key}`,'Tidak tersedia');setText(`machine-uptime-${key}`,'Tidak tersedia');}$('dual-hint').textContent='Status belum tersedia. Periksa controller, autentikasi, dan koneksi InstaBox CLI.';
+  const now=Date.now();if(error.message!==lastPollingError||now-lastPollingErrorAt>60000){addLocalEvent('error',`Polling gagal: ${error.message}`);lastPollingError=error.message;lastPollingErrorAt=now;}
+}}
+async function act(key,action){const label=key==='all'?'kedua Linux':MACHINE_NAMES[key]||key;if(!confirm(`${action.toUpperCase()} ${label}?`))return;const buttons=[...document.querySelectorAll('button[data-action],#resume-both,#pause-both,#restart-both')];buttons.forEach(button=>button.disabled=true);try{const route=key==='all'?'/api/action-both':'/api/action';const payload=key==='all'?{action}:{key,action};const result=await api(route,{method:'POST',body:JSON.stringify(payload)});toast(result.message||`${action} dikirim.`);if(Array.isArray(result.results)){for(const item of result.results)addLocalEvent(item.success?'action':'error',item.success?`${action.toUpperCase()} diterima ${item.label}.`:`${action.toUpperCase()} gagal pada ${item.label}: ${item.error}`);}else addLocalEvent('action',`${action.toUpperCase()} dikirim ke ${label}.`);setTimeout(refresh,1200);}catch(error){toast(`Gagal: ${error.message}`);addLocalEvent('error',`Aksi ${action} gagal: ${error.message}`);}finally{buttons.forEach(button=>button.disabled=false);}}
+
+function notificationConfig(){return {enabled:$('alert-enabled').checked,template:$('alert-message').value.trim().slice(0,300),vibration:$('alert-vibration').checked,soundName:selectedAudio?.name||'',soundMime:selectedAudio?.mime||'',volumeMode:'system_notification_volume'};}
+function saveNotificationConfig(){const config=notificationConfig();sessionStorage.setItem('instabox-notification-config',JSON.stringify({...config,soundName:config.soundName}));const result=bridgeCall('saveNotificationConfig',JSON.stringify(config));if(result.error)throw result.error;if(result.available){$('notify-permission').textContent='Konfigurasi dikirim ke APK';toast('Konfigurasi notifikasi dikirim ke native APK.');}else{$('notify-permission').textContent=('Notification'in window&&Notification.permission==='granted')?'Browser aktif':'Browser fallback';toast('Konfigurasi tersimpan untuk sesi HTML. Native background notification belum aktif.');}addLocalEvent('action','Konfigurasi notifikasi diperbarui.');}
+function decodeBase64(dataUrl){return dataUrl.substring(dataUrl.indexOf(',')+1);}
+async function handleAudioUpload(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(file.size<=0||file.size>MAX_AUDIO){toast('File harus berukuran 1 byte sampai 10 MB.');$('alert-audio').value='';return;}if(!VALID_AUDIO.has(ext)){toast('Format harus MP3, M4A, AAC, OGG, atau WAV.');$('alert-audio').value='';return;}
+  const reader=new FileReader();reader.onerror=()=>toast('File suara gagal dibaca.');reader.onload=()=>{const dataUrl=String(reader.result||'');const base64=decodeBase64(dataUrl);selectedAudio={name:file.name,mime:file.type||`audio/${ext}`,url:URL.createObjectURL(file)};const result=bridgeCall('importNotificationSound',base64,selectedAudio.mime,file.name);if(result.error){toast(`Gagal meneruskan audio ke APK: ${result.error.message}`);return;}if(result.available){$('sound-state').textContent=`${file.name} · diteruskan ke Android native untuk disimpan sebagai suara notifikasi.`;toast('Audio dikirim ke native APK.');}else{$('sound-state').textContent=`${file.name} · siap untuk preview browser. Untuk notifikasi latar belakang, APK harus mengimpor file ini melalui native bridge.`;toast('Audio dimuat untuk preview; belum menjadi suara notifikasi native.');}addLocalEvent('action',`Audio custom dipilih: ${file.name}`);};reader.readAsDataURL(file);}
+async function requestNotificationPermission(){const bridge=bridgeCall('requestNotificationPermission');if(bridge.error){toast(bridge.error.message);return;}if(bridge.available){$('notify-permission').textContent='Permintaan izin dikirim';return;}if(!('Notification'in window)){toast('Notification API tidak tersedia di browser ini.');return;}const permission=await Notification.requestPermission();$('notify-permission').textContent=permission==='granted'?'Browser aktif':'Izin tidak diberikan';}
+function testNotification(){const message=expandTemplate($('alert-message').value,'Linux test','TEST','Uji suara, getaran, dan pesan.');const bridge=bridgeCall('testNotification','Instabox · Tes notifikasi',message);if(bridge.error){toast(`Tes native gagal: ${bridge.error.message}`);return;}if(bridge.available){toast('Perintah tes dikirim ke native APK. Periksa notifikasi HP.');addLocalEvent('action','Tes notifikasi native diminta.');return;}if('Notification'in window&&Notification.permission==='granted'){new Notification('Instabox · Tes notifikasi',{body:message,tag:'instabox-test'});if(selectedAudio){const audio=new Audio(selectedAudio.url);audio.play().catch(()=>toast('Audio preview diblokir browser.'));}toast('Notifikasi browser diuji; bukan tes background APK.');}else{requestNotificationPermission();toast('Izin browser belum aktif.');}}
+function saveConnection(){apiUrl=$('api-url').value.trim().replace(/\/$/,'');apiKey=$('api-key').value.trim();if(!/^https:\/\//i.test(apiUrl)){toast('URL controller harus menggunakan HTTPS.');return;}sessionStorage.setItem('instabox-api-url',apiUrl);sessionStorage.setItem('instabox-api-key',apiKey);const bridge=bridgeCall('saveControllerConfig',apiUrl,apiKey);if(bridge.error){toast(bridge.error.message);return;}toast('Koneksi disimpan untuk sesi ini.');refresh();}
+
+// Callbacks that the APK wrapper may invoke from its native FCM service while the WebView is alive.
+// Background notification display must still happen in native Kotlin when the WebView is closed.
+window.InstaboxApp=window.InstaboxApp||{};
+window.InstaboxApp.onFcmMessage=function(payload){try{const data=typeof payload==='string'?JSON.parse(payload):payload||{};addLocalEvent('warning',`FCM diterima: ${data.label||data.key||'Instabox'} · ${data.status||'alert'}`);}catch(error){addLocalEvent('error',`Payload FCM tidak valid: ${error.message}`);}};
+window.InstaboxApp.onNativeNotificationResult=function(result){addLocalEvent(result&&result.ok?'action':'error',result?.message||'Native notification result diterima.');};
+
+// UI events.
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>act(button.dataset.key,button.dataset.action)));
+$('resume-both').addEventListener('click',()=>act('all','resume'));
+$('pause-both').addEventListener('click',()=>act('all','suspend'));
+$('restart-both').addEventListener('click',()=>act('all','restart'));
+$('save-notification').addEventListener('click',()=>{try{saveNotificationConfig();}catch(error){toast(error.message);}});
+$('test-notify').addEventListener('click',testNotification);
+$('open-notify-settings').addEventListener('click',()=>{const result=bridgeCall('openNotificationSettings');if(!result.available)toast('Pengaturan channel dapat dibuka dari Settings Android → Apps → Instabox → Notifications.');else if(result.error)toast(result.error.message);});
+$('alert-audio').addEventListener('change',event=>handleAudioUpload(event.target.files?.[0]));
+$('alert-enabled').addEventListener('change',()=>{try{saveNotificationConfig();}catch(error){toast(error.message);}});
+$('alert-vibration').addEventListener('change',()=>{try{saveNotificationConfig();}catch(error){toast(error.message);}});
+$('clear-log').addEventListener('click',()=>$('events').replaceChildren(Object.assign(document.createElement('div'),{className:'empty',textContent:'Tampilan log dibersihkan.'})));
+$('save-connection').addEventListener('click',saveConnection);
+$('refresh-now').addEventListener('click',refresh);
+
+(function boot(){
+  if(apiUrl)$('api-url').value=apiUrl;
+  if(apiKey)$('api-key').value=apiKey;
+  try{const saved=JSON.parse(sessionStorage.getItem('instabox-notification-config')||'{}');if(saved.template)$('alert-message').value=saved.template;if(typeof saved.enabled==='boolean')$('alert-enabled').checked=saved.enabled;if(typeof saved.vibration==='boolean')$('alert-vibration').checked=saved.vibration;}catch{}
+  setBridgeState();
+  if('Notification'in window)$('notify-permission').textContent=Notification.permission==='granted'?'Browser aktif':'Izin belum diberikan';
+  if(apiUrl){refresh();pollTimer=setInterval(refresh,pollMs);}else{$('connection').textContent='Masukkan URL controller';for(const key of Object.keys(MACHINE_NAMES)){$(`detail-${key}`).textContent='URL controller belum diatur. Isi URL HTTPS controller lalu tekan Simpan koneksi.';}$('dual-hint').textContent='Belum ada koneksi ke controller; status Linux belum bisa dibaca.';addLocalEvent('warning','Controller URL belum diatur.');}
+  // Ask native wrapper to sync local notification settings after WebView starts.
+  const savedConfig=notificationConfig();bridgeCall('saveNotificationConfig',JSON.stringify(savedConfig));
+})();
+</script>
+</body>
+</html>
