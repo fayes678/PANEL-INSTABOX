@@ -1,0 +1,13 @@
+PANEL-INSTABOX update
+
+Live URL: https://fayes678.github.io/PANEL-INSTABOX/
+Repository: fayes678/PANEL-INSTABOX
+CORS origin for the separate controller: https://fayes678.github.io
+
+Upload index.html and .nojekyll to the ROOT of the existing GitHub Pages
+repository, replacing the old index.html. Do not upload .env, server.js,
+API keys, Firebase service account files, or device tokens to GitHub Pages.
+
+Important: the GitHub Pages URL hosts only this static panel. The separate
+Node.js controller must have its own HTTPS URL; enter that URL in the panel's
+Controller HTTPS URL field. Do not enter the Pages URL there.

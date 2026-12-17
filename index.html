@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <meta name="description" content="Instabox Dual Linux Control and Notification Engine">
+  <link rel="canonical" href="https://fayes678.github.io/PANEL-INSTABOX/">
+  <meta property="og:url" content="https://fayes678.github.io/PANEL-INSTABOX/">
+  <meta property="og:title" content="Instabox Dual Control">
   <title>Instabox Dual Control</title>
   <style>
     :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#17243a;--line:#2a3a50;--text:#edf3fb;--muted:#91a2b8;--green:#38c98c;--amber:#e9b45c;--red:#f0787e;--blue:#78adff}
@@ -85,10 +88,11 @@
 
     <article class="panel">
       <div class="section-head"><div><span class="kicker">CONTROLLER + EVENTS</span><h2>Koneksi dan aktivitas</h2></div><button id="clear-log" class="btn small">Bersihkan tampilan</button></div>
-      <div class="settings-row"><label for="api-url">Controller HTTPS URL</label><input id="api-url" class="field" placeholder="https://control.domain.tld"></div>
+      <div class="settings-row"><label>Public panel URL</label><a class="field" id="public-panel-link" href="https://fayes678.github.io/PANEL-INSTABOX/" target="_blank" rel="noopener noreferrer">fayes678.github.io/PANEL-INSTABOX</a></div>
+      <div class="settings-row"><label for="api-url">Controller HTTPS URL</label><input id="api-url" class="field" placeholder="https://alamat-controller-lu.example"></div>
       <div class="settings-row"><label for="api-key">Control API key</label><input id="api-key" class="field" type="password" autocomplete="off" placeholder="Masukkan API key controller"></div>
       <div class="actions"><button id="save-connection" class="btn primary">Simpan koneksi</button><button id="refresh-now" class="btn">Refresh sekarang</button></div>
-      <p class="hint">Jangan tanam API key permanen ke HTML publik. Di APK, simpan melalui secure storage native.</p>
+      <p class="hint">URL GitHub Pages di atas hanya alamat panel, bukan alamat controller. Isi URL HTTPS backend yang berbeda. Jangan tanam API key permanen ke HTML publik. Di APK, simpan melalui secure storage native.</p>
       <div class="section-head" style="margin-top:16px"><div><span class="kicker">EVENT LOG</span><p class="sub">Aktivitas panel dan hasil polling controller.</p></div></div>
       <div id="events" class="events"><div class="empty">Belum ada aktivitas.</div></div>
     </article>
@@ -112,6 +116,8 @@
   The native host should implement these bridge methods using InstaboxNotificationModule.
 */
 const $ = id => document.getElementById(id);
+const PANEL_PUBLIC_URL = 'https://fayes678.github.io/PANEL-INSTABOX/';
+const PANEL_ORIGIN = new URL(PANEL_PUBLIC_URL).origin;
 const MACHINE_NAMES = {arpydp:'Linux 1 · arpydp','yoshin-dp':'Linux 2 · yoshin-dp'};
 const VALID_AUDIO = new Set(['mp3','m4a','aac','ogg','wav']);
 const MAX_AUDIO = 10 * 1024 * 1024;
@@ -186,7 +192,7 @@ async function handleAudioUpload(file){if(!file)return;const ext=file.name.split
   const reader=new FileReader();reader.onerror=()=>toast('File suara gagal dibaca.');reader.onload=()=>{const dataUrl=String(reader.result||'');const base64=decodeBase64(dataUrl);selectedAudio={name:file.name,mime:file.type||`audio/${ext}`,url:URL.createObjectURL(file)};const result=bridgeCall('importNotificationSound',base64,selectedAudio.mime,file.name);if(result.error){toast(`Gagal meneruskan audio ke APK: ${result.error.message}`);return;}if(result.available){$('sound-state').textContent=`${file.name} · diteruskan ke Android native untuk disimpan sebagai suara notifikasi.`;toast('Audio dikirim ke native APK.');}else{$('sound-state').textContent=`${file.name} · siap untuk preview browser. Untuk notifikasi latar belakang, APK harus mengimpor file ini melalui native bridge.`;toast('Audio dimuat untuk preview; belum menjadi suara notifikasi native.');}addLocalEvent('action',`Audio custom dipilih: ${file.name}`);};reader.readAsDataURL(file);}
 async function requestNotificationPermission(){const bridge=bridgeCall('requestNotificationPermission');if(bridge.error){toast(bridge.error.message);return;}if(bridge.available){$('notify-permission').textContent='Permintaan izin dikirim';return;}if(!('Notification'in window)){toast('Notification API tidak tersedia di browser ini.');return;}const permission=await Notification.requestPermission();$('notify-permission').textContent=permission==='granted'?'Browser aktif':'Izin tidak diberikan';}
 function testNotification(){const message=expandTemplate($('alert-message').value,'Linux test','TEST','Uji suara, getaran, dan pesan.');const bridge=bridgeCall('testNotification','Instabox · Tes notifikasi',message);if(bridge.error){toast(`Tes native gagal: ${bridge.error.message}`);return;}if(bridge.available){toast('Perintah tes dikirim ke native APK. Periksa notifikasi HP.');addLocalEvent('action','Tes notifikasi native diminta.');return;}if('Notification'in window&&Notification.permission==='granted'){new Notification('Instabox · Tes notifikasi',{body:message,tag:'instabox-test'});if(selectedAudio){const audio=new Audio(selectedAudio.url);audio.play().catch(()=>toast('Audio preview diblokir browser.'));}toast('Notifikasi browser diuji; bukan tes background APK.');}else{requestNotificationPermission();toast('Izin browser belum aktif.');}}
-function saveConnection(){apiUrl=$('api-url').value.trim().replace(/\/$/,'');apiKey=$('api-key').value.trim();if(!/^https:\/\//i.test(apiUrl)){toast('URL controller harus menggunakan HTTPS.');return;}sessionStorage.setItem('instabox-api-url',apiUrl);sessionStorage.setItem('instabox-api-key',apiKey);const bridge=bridgeCall('saveControllerConfig',apiUrl,apiKey);if(bridge.error){toast(bridge.error.message);return;}toast('Koneksi disimpan untuk sesi ini.');refresh();}
+function saveConnection(){apiUrl=$('api-url').value.trim().replace(/\/$/,'');apiKey=$('api-key').value.trim();if(!/^https:\/\//i.test(apiUrl)){toast('URL controller harus menggunakan HTTPS.');return;}try{if(new URL(apiUrl).origin===PANEL_ORIGIN){toast('Itu URL GitHub Pages, bukan URL controller. Masukkan alamat backend HTTPS.');return;}}catch{toast('URL controller tidak valid.');return;}sessionStorage.setItem('instabox-api-url',apiUrl);sessionStorage.setItem('instabox-api-key',apiKey);const bridge=bridgeCall('saveControllerConfig',apiUrl,apiKey);if(bridge.error){toast(bridge.error.message);return;}toast('Koneksi disimpan untuk sesi ini.');refresh();}
 
 // Callbacks that the APK wrapper may invoke from its native FCM service while the WebView is alive.
 // Background notification display must still happen in native Kotlin when the WebView is closed.
@@ -215,7 +221,7 @@ $('refresh-now').addEventListener('click',refresh);
   try{const saved=JSON.parse(sessionStorage.getItem('instabox-notification-config')||'{}');if(saved.template)$('alert-message').value=saved.template;if(typeof saved.enabled==='boolean')$('alert-enabled').checked=saved.enabled;if(typeof saved.vibration==='boolean')$('alert-vibration').checked=saved.vibration;}catch{}
   setBridgeState();
   if('Notification'in window)$('notify-permission').textContent=Notification.permission==='granted'?'Browser aktif':'Izin belum diberikan';
-  if(apiUrl){refresh();pollTimer=setInterval(refresh,pollMs);}else{$('connection').textContent='Masukkan URL controller';for(const key of Object.keys(MACHINE_NAMES)){$(`detail-${key}`).textContent='URL controller belum diatur. Isi URL HTTPS controller lalu tekan Simpan koneksi.';}$('dual-hint').textContent='Belum ada koneksi ke controller; status Linux belum bisa dibaca.';addLocalEvent('warning','Controller URL belum diatur.');}
+  if(apiUrl){refresh();pollTimer=setInterval(refresh,pollMs);}else{$('connection').textContent='Masukkan URL controller';for(const key of Object.keys(MACHINE_NAMES)){$(`detail-${key}`).textContent='URL controller belum diatur. Isi URL HTTPS controller lalu tekan Simpan koneksi.';}$('dual-hint').textContent='Belum ada koneksi ke controller; status Linux belum bisa dibaca.';addLocalEvent('action',`Panel aktif di ${PANEL_PUBLIC_URL}`);addLocalEvent('warning','Controller URL belum diatur.');}
   // Ask native wrapper to sync local notification settings after WebView starts.
   const savedConfig=notificationConfig();bridgeCall('saveNotificationConfig',JSON.stringify(savedConfig));
 })();
